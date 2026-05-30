@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List App</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            text-align: center;
+        }
+
+        .container {
+            width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input, select, button {
+            width: 90%;
+            padding: 10px;
+            margin: 5px;
+        }
+
+        button {
+            background: blue;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #ddd;
+            margin: 10px 0;
+            padding: 10px;
+            text-align: left;
+            border-radius: 5px;
+        }
+
+        .delete-btn {
+            float: right;
+            background: red;
+            color: white;
+            border: none;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>My To-Do List</h2>
+
+    <input type="text" id="task" placeholder="Enter task">
+    <input type="date" id="deadline">
+
+    <select id="priority">
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+    </select>
+
+    <button onclick="addTask()">Add Task</button>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    // Load tasks from storage
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    displayTasks();
+
+    function addTask() {
+        let taskInput = document.getElementById("task").value;
+        let deadline = document.getElementById("deadline").value;
+        let priority = document.getElementById("priority").value;
+
+        if (taskInput === "") {
+            alert("Enter a task!");
+            return;
+        }
+
+        let task = {
+            name: taskInput,
+            deadline: deadline,
+            priority: priority
+        };
+
+        tasks.push(task);
+
+        saveTasks();
+        displayTasks();
+
+        document.getElementById("task").value = "";
+        document.getElementById("deadline").value = "";
+    }
+
+    function displayTasks() {
+        let list = document.getElementById("taskList");
+
+        if (tasks.length === 0) {
+            list.innerHTML = "<li>No tasks available</li>";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        for (let i = 0; i < tasks.length; i++) {
+            let t = tasks[i];
+
+            let li = document.createElement("li");
+
+            li.innerHTML = `
+                <b>${i + 1}. ${t.name}</b><br>
+                Deadline: ${t.deadline || "Not set"}<br>
+                Priority: ${t.priority}
+                <button class="delete-btn" onclick="deleteTask(${i})">Delete</button>
+            `;
+
+            list.appendChild(li);
+        }
+    }
+
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        saveTasks();
+        displayTasks();
+    }
+
+    function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+</script>
+
+</body>
+</html>
